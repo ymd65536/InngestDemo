@@ -3,7 +3,7 @@ import { serve } from "inngest/node";
 import http from "http";
 
 // 1. クライアントの初期化
-export const inngest = new Inngest({ id: "anti-mastra-app" });
+export const inngest = new Inngest({ id: "first-inngest-app" });
 
 // 2. 本格的な耐久AIエージェントのワークフロー定義
 export const myAiWorkflow = inngest.createFunction(
@@ -35,7 +35,7 @@ export const myAiWorkflow = inngest.createFunction(
 
       // 画面上で「slack/manager-approved」というイベントが届くまでここでストップ（最長2日間）
       const approval = await step.waitForEvent("wait-for-slack", {
-        event: "slack/manager-approved",
+        event: "approved",
         timeout: "2d",
       });
 
