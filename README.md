@@ -1,7 +1,6 @@
-# Anti-Mastra Durable AI Agent Infrastructure
+# Durable AI Agent Infrastructure
 
-Mastraなどのインメモリ型フレームワークの「途中で落ちたらタスクが消える」弱点を克服し、本番運用耐えうる堅牢な AI エージェントシステムを構築するためのバックエンド環境（TypeScript × Docker × Inngest v3）です。
-
+本番運用耐えうる堅牢な AI エージェントシステムを構築するためのバックエンド環境（TypeScript × Docker × Inngest v3）です。
 GitHub Codespaces などのクラウド開発環境およびローカルの Docker 空間を汚さずに、完全に分離して Durable Execution（耐久実行）を検証できます。
 
 ## 🛠️ クイックスタート
