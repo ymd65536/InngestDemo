@@ -1,0 +1,22 @@
+services:
+  # Inngestの管理画面（Dev Server）
+  inngest:
+    image: inngest/inngest:latest
+    ports:
+      - "8288:8288"
+    command: inngest dev --host 0.0.0.0
+
+  # TypeScriptのAIバックエンドアプリ
+  app:
+    image: node:20-slim
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      - INNGEST_DEV_SERVER_URL=http://inngest:8288
+    # コンテナ内でのみnpmをインストールし、TypeScriptファイルを直接爆速実行(tsx)
+    command: sh -c "npm install && npx tsx --watch index.ts"
+    depends_on:
+      - inngest
