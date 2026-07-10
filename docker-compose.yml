@@ -9,5 +9,4 @@ services:
       - "8288:8288"
     environment:
       - NODE_ENV=development
-    # 【修正】--urls を、最も安全なハイフン1つの「-u」に変更します
-    command: sh -c "npm install && npx tsx --watch index.ts & npx inngest-cli dev --host 0.0.0.0 -u http://localhost:3000/api/inngest"
+    command: sh -c "npm install && npx tsx --watch index.ts & npx inngest-cli@latest dev --host 0.0.0.0 -u http://localhost:3000/api/inngest"
