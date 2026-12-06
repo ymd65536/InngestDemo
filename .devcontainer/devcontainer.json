@@ -8,6 +8,10 @@
   },
   "forwardPorts": [3000,8288],
   "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20",
+      "nodeGypDependencies": true
+    },
     "ghcr.io/devcontainers/features/docker-in-docker:2": {
       "moby": false
     }
