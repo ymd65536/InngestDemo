@@ -1,37 +1,65 @@
-# Durable AI Agent Infrastructure
+# Inngest Durable Execution Samples
 
-本番運用耐えうる堅牢な AI エージェントシステムを構築するためのバックエンド環境（TypeScript × Docker × Inngest v3）です。
-GitHub Codespaces などのクラウド開発環境およびローカルの Docker 空間を汚さずに、完全に分離して Durable Execution（耐久実行）を検証できます。
+このリポジトリには、Inngest の Durable Execution を試すサンプルがあります。公式の [TypeScript quick start](https://www.inngest.com/docs/durable-execution/quick-start/typescript-quick-start) に沿った Next.js アプリは [`sample/inngest`](./sample/inngest) です。
 
-## 🛠️ クイックスタート
+## `sample/inngest` を起動する
 
-### 1. リポジトリの準備
-以下の3つのファイルがプロジェクトルートに存在することを確認してください。
-- `docker-compose.yml`
-- `package.json`
-- `index.ts`
+Node.js と npm を用意し、2つのターミナルを使います。
 
-### 2. 環境の起動
-Codespacesのターミナル（またはローカル環境）で以下のコマンドを実行します。古いキャッシュを完全に破棄して起動します。
+### 1. Next.js アプリ
 
 ```bash
-docker compose down -v && docker compose up
+cd sample/inngest
+npm install
+INNGEST_DEV=1 npm run dev
 ```
 
-### 3. ポートのパブリック化 (※GitHub Codespaces環境のみ必須)
-Codespaces の **「Ports（ポート）」タブ** を開き、以下のポートの「Port Visibility（公開範囲）」を `Private` から **`Public`** に変更してください。
-- **`8288`** (Inngest Development Server 用)
-- **`3000`** (AI バックエンドアプリ用)
+アプリは `http://localhost:3000`、Inngest serving endpoint は `http://localhost:3000/api/inngest` です。
 
-### 4. 管理画面へのアクセス
-ポート転送された **`8288` 番ポートのパブリックURL** にブラウザでアクセスします。
-画面に **`✓ Connected`** と表示され、`my-bulletproof-agent` が登録されていれば開通成功です。
+### 2. Inngest Dev Server
 
----
-
-## 📊 コンテナログの監視
-バックエンドの挙動およびAIの思考プロセスをリアルタイムで追跡するには、別ターミナルを開いて以下のコマンドを実行します。
+別のターミナルで、リポジトリのルートから実行します。
 
 ```bash
-docker compose logs -f app
+npx --ignore-scripts=false inngest-cli@latest dev -u http://localhost:3000/api/inngest
 ```
+
+管理画面は `http://localhost:8288` です。Codespaces ではポート `3000` と `8288` を転送してください。
+
+## ワークフローを実行する
+
+管理画面の **Functions** で `process-task` を開き、**Invoke** を選択して次のデータで実行します。
+
+```json
+{
+  "data": {
+    "id": "task_001"
+  }
+}
+```
+
+Runs で `handle-task` の結果、1秒の `pause`、完了レスポンスを確認できます。また、別ターミナルからアプリの API を呼び出すと、`app/task.created` イベントを送信できます。
+
+```bash
+curl -X POST http://localhost:3000/api/create-task
+```
+
+この API は `task_002` を送信します。実行結果は Dev Server の Runs で確認できます。
+
+## 実装の場所
+
+- [`sample/inngest/src/inngest/client.ts`](./sample/inngest/src/inngest/client.ts): Inngest クライアント
+- [`sample/inngest/src/inngest/functions.ts`](./sample/inngest/src/inngest/functions.ts): `process-task` 関数
+- [`sample/inngest/src/app/api/inngest/route.ts`](./sample/inngest/src/app/api/inngest/route.ts): 関数を Inngest に公開する Route Handler
+- [`sample/inngest/src/app/api/create-task/route.ts`](./sample/inngest/src/app/api/create-task/route.ts): テストイベント送信 API
+
+## チェック
+
+`sample/inngest` ディレクトリで実行します。
+
+```bash
+npm run lint
+npm run build
+```
+
+`sample/durable` には Inngest v3 を使う別の Node.js サンプルがあります。v4 のクイックスタートと混同しないよう、バージョンに応じた手順を確認してください。

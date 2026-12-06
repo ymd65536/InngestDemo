@@ -1,49 +1,34 @@
-# AI Agent Operation Manual (Inngest Edition)
+# Repository Guide
 
-本インフラ上で動く、状態永続化（Durable Execution）型 AI エージェントのテスト・運用手順書です。
+## Project
 
-## 🤖 登録されているエージェント
-- **ID**: `my-bulletproof-agent`
-- **トリガーイベント**: `ai/run-task`
-- **特徴**: LLM呼び出しエラー時の部分自動リターン、最長2日間の人間の承認（Slack連携など）待ち一時停止、べき等性が担保された本番DB書き込み。
+- The TypeScript v4 quick-start app is in `sample/inngest`. The repository root is not a Node.js package; run its npm commands from that directory.
+- `sample/inngest` uses Next.js App Router, TypeScript, React, and Inngest v4. Read the installed Next.js documentation under `sample/inngest/node_modules/next/dist/docs/` before making framework changes; follow the version-specific APIs and deprecation guidance.
+- Inngest client: `sample/inngest/src/inngest/client.ts`.
+- Function definitions: `sample/inngest/src/inngest/functions.ts`.
+- Inngest serving endpoint: `sample/inngest/src/app/api/inngest/route.ts`.
+- The quick-start flow is triggered by `app/task.created`. `sample/inngest/src/app/api/create-task/route.ts` sends a test event, and `process-task` handles it with `step.run("handle-task")` and pauses for one second with `step.sleep("pause", "1s")`.
+- Start the app in `sample/inngest` with `INNGEST_DEV=1 npm run dev`. Start the Dev Server against `http://localhost:3000/api/inngest` using the command in the root README.
+- `sample/durable` is a separate legacy Inngest v3 / Node.js sample. Do not mix its APIs with the v4 sample.
+- Do not document or assume unimplemented LLM, Slack approval, or database integrations in `sample/inngest`.
 
----
+## Development and validation
 
-## 🕹️ エージェントのライフサイクルテスト手順
+- Start the app from `sample/inngest` with `INNGEST_DEV=1 npm run dev`.
+- Run `npm run lint` and `npm run build` from `sample/inngest` to validate changes.
 
-Inngest Development Server（Port `8288`）の GUI を使用して、サーバーが途中で落ちてもAIの記憶が消えない耐久実行をシミュレーションします。
+<!-- BEGIN:nextjs-agent-rules -->
 
-### フェーズ 1: エージェントの起動 (トリガー)
-1. Inngest 画面の右上にある **「Send test event」** ボタンをクリックします。
-2. 以下の JSON ペイロードを貼り付け、**「Send Event」** を実行します。
+## This is NOT the Next.js you know
 
-```json
-{
-  "name": "ai/run-task",
-  "data": {
-    "topic": "バックエンドエンジニアの逆襲"
-  },
-  "user": {}
-}
-```
-3. **結果**: タイムライン（Trace）上で `ai-llm-call`（3秒の擬似思考）が成功し、`wait-for-slack` のステップで青いバーが伸び続け、エージェントが **「Paused（一時停止状態）」** に入ることを確認します。
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `sample/inngest/node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 
-### フェーズ 2: 状態の永続化確認（バックエンドの真髄）
-エージェントが一時停止している間、コンテナ内のアプリやサーバーは完全に眠りについており、CPU/メモリコストはゼロになります。この状態で放置しても、AIのこれまでの思考データ（初稿レポートなど）は Inngest 側に完全にセーブされています。
+<!-- END:nextjs-agent-rules -->
 
-### フェーズ 3: 外部イベントによる再開 (Human-in-the-Loop)
-1. 再度、画面右上の **「Send test event」** ボタンをクリックします。
-2. 上司がSlackで承認したというイベントを偽装するため、**以下の通りイベント名とデータを完全に書き換えて**送信します。
-   - **Event Name**: `slack/manager-approved`
-   - **Payload (JSON)**:
-     ```json
-     {
-       "approver": "ワシ"
-     }
-     ```
-3. **結果**: 眠っていたエージェントが一瞬で叩き起こされ、`wait-for-slack` からピンポイントで再開。続く `save-to-db` ステップをミリ秒で処理し、ステータスが **`✓ Completed`（完全成功）** に切り替わります。
+<!-- BEGIN:nextjs-agent-upgrade -->
 
----
+## Next.js upgrade reminders
 
-## 🛠️ 新しいエージェント（関数）を追加する場合
-`index.ts` 内で `inngest.createFunction()` を使って新しい自律タスクを定義し、下部の `serve` 関数の `functions: [...]` 配列に追加してください。`tsx --watch` により、コンテナを再起動せずとも管理画面に即座に新しいエージェントが自動同期（Synced）されます。
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

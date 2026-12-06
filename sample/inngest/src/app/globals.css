@@ -1,0 +1,29 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+code {
+  border-radius: 0.25rem;
+  background: #e2e8f0;
+  padding: 0.15rem 0.35rem;
+}
+
+pre {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: #e2e8f0;
+  padding: 1rem;
+}

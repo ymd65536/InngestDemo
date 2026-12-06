@@ -1,0 +1,11 @@
+import { NextResponse } from "next/server";
+import { inngest } from "../../../inngest/client";
+
+export async function POST() {
+  await inngest.send({
+    name: "app/task.created",
+    data: { id: "task_002" },
+  });
+
+  return NextResponse.json({ message: "Event sent" });
+}
